@@ -464,7 +464,7 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzDybuhhlsOsf7GrAnUn
     const imgs = res.imgs.map((im) => '<img src="' + im.url + '" alt="" loading="lazy">').join('');
     const arrows = res.imgs.length > 1 ? '<button type="button" class="wm-arrow prev" aria-label="Previous">‹</button><button type="button" class="wm-arrow next" aria-label="Next">›</button>' : '';
     let html = '<div class="wm-carousel"><div class="wm-track">' + imgs + '</div>' + arrows + '</div>';
-    if (descText) html += '<p class="wm-desc" style="margin:14px 0 0">' + esc(descText) + '</p>';
+    if (descText) html += '<p class="wm-desc" style="margin:14px 0 0;white-space:pre-line">' + esc(descText) + '</p>';
     html += videoHtml(m);
     grid.innerHTML = html;
     const track = grid.querySelector('.wm-track');
