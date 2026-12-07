@@ -85,6 +85,15 @@ footer{background:#321047;color:white;padding:48px 0 18px}.footer-grid{display:g
 .lb-overlay[hidden]{display:none}
 .lb-overlay img{max-width:96vw;max-height:94vh;object-fit:contain;border-radius:8px;box-shadow:0 12px 50px rgba(0,0,0,.6)}
 #newsGrid img,.wm-grid img{cursor:zoom-in}
+.wm-grid.as-carousel{display:block}
+.wm-carousel{position:relative;border-radius:12px;overflow:hidden;background:#000}
+.wm-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth}
+.wm-track::-webkit-scrollbar{display:none}
+.wm-track img{flex:0 0 100%;width:100%;height:300px;object-fit:cover;scroll-snap-align:center;cursor:zoom-in;display:block}
+.wm-arrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:2}
+.wm-arrow.prev{left:8px}.wm-arrow.next{right:8px}
+.wm-arrow:hover{background:rgba(0,0,0,.85)}
+@media(max-width:520px){.wm-track img{height:240px}}
 </style>
 </head>
 <body>
@@ -432,6 +441,7 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzDybuhhlsOsf7GrAnUn
   const setDesc = (text) => { descEl.textContent = text || ''; descEl.style.display = text ? '' : 'none'; };
   const videoHtml = (m) => (m.video ? '<iframe class="wm-video" src="https://www.youtube.com/embed/' + m.video + '" title="video" allowfullscreen></iframe>' : '');
   function renderFallback(m) {
+    grid.classList.remove('as-carousel');
     setDesc(pick(m.desc));
     let html = '';
     for (let n = 1; n <= 3; n++) {
@@ -444,10 +454,19 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzDybuhhlsOsf7GrAnUn
     noteEl.style.display = '';
   }
   function renderPhotos(res, m) {
-    setDesc(res.desc || pick(m.desc));
-    let html = res.imgs.map((im) => '<figure class="wm-fig"><img src="' + im.url + '" alt="" loading="lazy">' + (im.cap ? '<figcaption class="wm-cap">' + esc(im.cap) + '</figcaption>' : '') + '</figure>').join('');
+    setDesc('');
+    grid.classList.add('as-carousel');
+    const descText = res.desc || pick(m.desc);
+    const imgs = res.imgs.map((im) => '<img src="' + im.url + '" alt="" loading="lazy">').join('');
+    const arrows = res.imgs.length > 1 ? '<button type="button" class="wm-arrow prev" aria-label="Previous">‹</button><button type="button" class="wm-arrow next" aria-label="Next">›</button>' : '';
+    let html = '<div class="wm-carousel"><div class="wm-track">' + imgs + '</div>' + arrows + '</div>';
+    if (descText) html += '<p class="wm-desc" style="margin:14px 0 0">' + esc(descText) + '</p>';
     html += videoHtml(m);
     grid.innerHTML = html;
+    const track = grid.querySelector('.wm-track');
+    const prev = grid.querySelector('.wm-arrow.prev'), next = grid.querySelector('.wm-arrow.next');
+    if (prev) prev.addEventListener('click', () => track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' }));
+    if (next) next.addEventListener('click', () => track.scrollBy({ left: track.clientWidth, behavior: 'smooth' }));
     noteEl.textContent = '';
     noteEl.style.display = 'none';
   }
